@@ -63,3 +63,5 @@ python -m unittest discover -s tasks/video_generation/tests -v
 ```
 
 当前只有目录说明，没有任务测试；默认仓库 CI 不等于本任务实验已经通过。
+
+应用实验归档见 [../../docs/applications/video_generation/README.md](../../docs/applications/video_generation/README.md)。

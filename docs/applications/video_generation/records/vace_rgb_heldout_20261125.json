@@ -1,0 +1,566 @@
+{
+  "aggregate": {
+    "fill": {
+      "boundary_temporal_mae": 0.04398284837560959,
+      "max_observed_rgb_residual": 0.0,
+      "mean_observed_rgb_residual": 0.0,
+      "missing_mae": 0.09323257650668935,
+      "missing_psnr_db": 15.728420581133971,
+      "n": 16
+    },
+    "fixed": {
+      "boundary_temporal_mae": 0.03185833705119162,
+      "max_observed_rgb_residual": 6.678685382510707e-16,
+      "mean_observed_rgb_residual": 4.574370543157734e-18,
+      "missing_clip_fraction": 0.010175996356540257,
+      "missing_mae": 0.08863259154156922,
+      "missing_psnr_db": 15.763679198816366,
+      "n": 16
+    },
+    "learned": {
+      "boundary_temporal_mae": 0.027596975459478874,
+      "max_observed_rgb_residual": 4.2240516640035253e-16,
+      "mean_observed_rgb_residual": 1.0302449396429938e-18,
+      "missing_clip_fraction": 0.012329366472032335,
+      "missing_mae": 0.08214564484442054,
+      "missing_psnr_db": 16.154411209414597,
+      "n": 16
+    },
+    "oracle": {
+      "boundary_temporal_mae": 0.043032692613451606,
+      "max_observed_rgb_residual": 0.7879710477941175,
+      "mean_observed_rgb_residual": 0.02363975963774411,
+      "missing_mae": 0.0809578237305203,
+      "missing_psnr_db": 16.34081313401643,
+      "n": 16
+    },
+    "raw": {
+      "boundary_temporal_mae": 0.027323760936104675,
+      "max_observed_rgb_residual": 0.7879710477941175,
+      "mean_observed_rgb_residual": 0.02363975963774411,
+      "missing_mae": 0.09323257650668935,
+      "missing_psnr_db": 15.728420581133971,
+      "n": 16
+    }
+  },
+  "config": {
+    "arms": [
+      "raw",
+      "fill",
+      "fixed",
+      "learned",
+      "oracle"
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 211,
+    "boundary_edges": [
+      [
+        3,
+        4
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        11,
+        12
+      ]
+    ],
+    "frame_pattern": {
+      "known_source_indices": [
+        0,
+        1,
+        2,
+        3,
+        11
+      ],
+      "missing_source_indices": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "num_frames": 17,
+      "sampled_fps": 10.0,
+      "source_start_offset": 20,
+      "stride": 2
+    },
+    "frozen_generation": {
+      "guidance_scale": 5.0,
+      "height": 256,
+      "model_revision": "ec4d2cb062b548996b179d493fdd05340de702a1",
+      "num_inference_steps": 25,
+      "seed": 42,
+      "width": 256
+    },
+    "oracle_is_diagnostic_only": true,
+    "test_time_inputs": "5 given anchor RGB frames + generated RGB + shared train-only basis"
+  },
+  "paired_comparisons": {
+    "fixed_vs_fill_boundary_temporal_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.012767795922905077,
+        -0.01144177997291105
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "fixed vs fill: boundary_temporal_mae",
+      "mean_diff": -0.012124511324417973,
+      "median_diff": -0.012505392134855383,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "fixed_vs_fill_max_observed_rgb_residual": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        6.175615574477433e-16,
+        7.164407955784213e-16
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "fixed vs fill: max_observed_rgb_residual",
+      "mean_diff": 6.678685382510707e-16,
+      "median_diff": 6.661338147750939e-16,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 0,
+      "wins_b": 16
+    },
+    "fixed_vs_fill_missing_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.004851644516964191,
+        -0.004330750455165602
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "fixed vs fill: missing_mae",
+      "mean_diff": -0.0045999849651201415,
+      "median_diff": -0.004678465791676904,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "fixed_vs_fill_missing_psnr_db": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.0006919705981545699,
+        0.06685592282062715
+      ],
+      "ci_excludes_zero": false,
+      "direction": "diff = a - b; positive means a better",
+      "label": "fixed vs fill: missing_psnr_db",
+      "mean_diff": 0.03525861768239513,
+      "median_diff": 0.05754015526471612,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 13,
+      "wins_b": 3
+    },
+    "fixed_vs_raw_boundary_temporal_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.004030353823127117,
+        0.005057754325556313
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "fixed vs raw: boundary_temporal_mae",
+      "mean_diff": 0.004534576115086944,
+      "median_diff": 0.004342559672077671,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 0,
+      "wins_b": 16
+    },
+    "fixed_vs_raw_max_observed_rgb_residual": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.8189759736902568,
+        -0.75754092945772
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "fixed vs raw: max_observed_rgb_residual",
+      "mean_diff": -0.7879710477941169,
+      "median_diff": -0.7892884497549012,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "fixed_vs_raw_missing_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.004851644516964191,
+        -0.004330750455165602
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "fixed vs raw: missing_mae",
+      "mean_diff": -0.0045999849651201415,
+      "median_diff": -0.004678465791676904,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "fixed_vs_raw_missing_psnr_db": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.0006919705981545699,
+        0.06685592282062715
+      ],
+      "ci_excludes_zero": false,
+      "direction": "diff = a - b; positive means a better",
+      "label": "fixed vs raw: missing_psnr_db",
+      "mean_diff": 0.03525861768239513,
+      "median_diff": 0.05754015526471612,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 13,
+      "wins_b": 3
+    },
+    "learned_vs_fill_boundary_temporal_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.01711896669261377,
+        -0.015615600850127075
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs fill: boundary_temporal_mae",
+      "mean_diff": -0.01638587291613072,
+      "median_diff": -0.016783624880233414,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_fill_max_observed_rgb_residual": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        3.86843335142828e-16,
+        4.588343593958655e-16
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs fill: max_observed_rgb_residual",
+      "mean_diff": 4.2240516640035253e-16,
+      "median_diff": 4.440892098500626e-16,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 0,
+      "wins_b": 16
+    },
+    "learned_vs_fill_missing_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.01162576059458148,
+        -0.010545202842438296
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs fill: missing_mae",
+      "mean_diff": -0.011086931662268817,
+      "median_diff": -0.010915150783121164,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_fill_missing_psnr_db": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.36353770501911425,
+        0.49661653517091187
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; positive means a better",
+      "label": "learned vs fill: missing_psnr_db",
+      "mean_diff": 0.42599062828062784,
+      "median_diff": 0.4077684202498162,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_fixed_boundary_temporal_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.00471178585139683,
+        -0.0038573240162362997
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs fixed: boundary_temporal_mae",
+      "mean_diff": -0.0042613615917127465,
+      "median_diff": -0.004095427339398508,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_fixed_max_observed_rgb_residual": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -2.8536201179818477e-16,
+        -2.0643209364124004e-16
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs fixed: max_observed_rgb_residual",
+      "mean_diff": -2.454633718507182e-16,
+      "median_diff": -2.220446049250313e-16,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_fixed_missing_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.007002636460447649,
+        -0.005963956705084312
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs fixed: missing_mae",
+      "mean_diff": -0.006486946697148675,
+      "median_diff": -0.006613432023824327,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_fixed_missing_psnr_db": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.3236608563116166,
+        0.46239138407831953
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; positive means a better",
+      "label": "learned vs fixed: missing_psnr_db",
+      "mean_diff": 0.3907320105982327,
+      "median_diff": 0.33220827136500386,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_raw_boundary_temporal_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        4.7198528432749745e-05,
+        0.00047644453630161804
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs raw: boundary_temporal_mae",
+      "mean_diff": 0.000273214523374197,
+      "median_diff": 0.00039062517448811875,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 4,
+      "wins_b": 12
+    },
+    "learned_vs_raw_max_observed_rgb_residual": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.8189759736902569,
+        -0.7575409294577202
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs raw: max_observed_rgb_residual",
+      "mean_diff": -0.7879710477941171,
+      "median_diff": -0.7892884497549015,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_raw_missing_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.01162576059458148,
+        -0.010545202842438296
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "learned vs raw: missing_mae",
+      "mean_diff": -0.011086931662268817,
+      "median_diff": -0.010915150783121164,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "learned_vs_raw_missing_psnr_db": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.36353770501911425,
+        0.49661653517091187
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; positive means a better",
+      "label": "learned vs raw: missing_psnr_db",
+      "mean_diff": 0.42599062828062784,
+      "median_diff": 0.4077684202498162,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    },
+    "oracle_vs_learned_boundary_temporal_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.014525664559147007,
+        0.016326283311923744
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "oracle vs learned: boundary_temporal_mae",
+      "mean_diff": 0.015435717153972729,
+      "median_diff": 0.01578562172702381,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 0,
+      "wins_b": 16
+    },
+    "oracle_vs_learned_max_observed_rgb_residual": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.7575409294577202,
+        0.8189759736902569
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "oracle vs learned: max_observed_rgb_residual",
+      "mean_diff": 0.7879710477941171,
+      "median_diff": 0.7892884497549015,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 0,
+      "wins_b": 16
+    },
+    "oracle_vs_learned_missing_mae": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        -0.0019388176605804454,
+        -0.0005241503441841705
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; negative means a better",
+      "label": "oracle vs learned: missing_mae",
+      "mean_diff": -0.0011878211139002563,
+      "median_diff": -0.001165328534945366,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 13,
+      "wins_b": 3
+    },
+    "oracle_vs_learned_missing_psnr_db": {
+      "boot_resamples": 10000,
+      "boot_seed": 211,
+      "ci95_mean_diff": [
+        0.13746074888109597,
+        0.2411503407792359
+      ],
+      "ci_excludes_zero": true,
+      "direction": "diff = a - b; positive means a better",
+      "label": "oracle vs learned: missing_psnr_db",
+      "mean_diff": 0.18640192460182992,
+      "median_diff": 0.15259710268235072,
+      "n_pairs": 16,
+      "skipped": 0,
+      "ties": 0,
+      "unit": "heldout episode",
+      "wins_a": 16,
+      "wins_b": 0
+    }
+  }
+}

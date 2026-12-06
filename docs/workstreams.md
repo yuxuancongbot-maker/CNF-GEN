@@ -12,7 +12,7 @@
 | Video | P1 | 视频生成开发者 | 统一可行任务，从运动产物驱动 Wan 1.3B input-level，做信息匹配和独立跟随评测 | [TASKS](../tasks/video_generation/TASKS.md) |
 | Deformation | P2 | 几何开发者 | handle 位移/Jacobian 约束的形变任务 | [TASKS](../tasks/deformation/TASKS.md) |
 | Fluid | P2 | 物理场开发者 | 结构无散度与测试时点观测组合 | [TASKS](../tasks/fluid_generation/TASKS.md) |
-| PDE | P3 | 科学计算开发者 | 初边值硬约束与 PDE 残差分开评测 | [TASKS](../tasks/pde_generation/TASKS.md) |
+| PDE | P3 | 科学计算开发者 | 初边值硬约束与 PDE 残差分开评测 | [PDE 任务说明](../tasks/PDE_generation/README.md) |
 | Infra/Evaluation | P0 | 复现/评测开发者 | CI、产物契约、聚合工具与版本记录 | [TASKS](../TASKS.md) |
 
 ## 建议的人员安排

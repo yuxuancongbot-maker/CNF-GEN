@@ -33,8 +33,9 @@ hunyuan3d_cnf_warp/
 ├── run_eval.py           # 4-Arm 配对评测 CLI 入口（支持复用缓存 tokens 或从 RGBA 现算）
 ├── render_comparisons.py # Open3D 光追渲染器（正面 + 180° 绕 +Y 正立背面 + 全集总览图）
 ├── verify_results.py     # 独立验收门限脚本（FP64 残差、零折叠、无静默回退、零泄漏核查）
-├── test_warp_core.py     # 离线确定性 CPU 单元测试（无需 GPU/权重）
-└── requirements.txt      # 依赖清单（Hunyuan3D-2 上游源码与模型权重不入库）
+├── test_warp_core.py       # 离线确定性 CPU 单元测试（无需 GPU/权重）
+├── run_attribution_audit.py # 12.5 归因审计：同底模 CPD/3D TPS/P2P/值空间补丁对比 + [-1,1]^3 全局收缩证书审计
+└── requirements.txt        # 依赖清单（Hunyuan3D-2 上游源码与模型权重不入库）
 ```
 
 ## 快速运行与测试

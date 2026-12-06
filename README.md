@@ -2,7 +2,16 @@
 
 为生成神经场提供测试时点值与微分硬约束；在满足要求的同时，评估生成质量和可行多样性。
 
-**当前状态：共享 core 仍为协作骨架；Wan 1.3B input-level v2 实验与 SDFusion+CNF 形状补全应用已迁入（见下文「已迁入的 faithful 实验代码」）。** 形状补全已通过离线 CPU 回归与 no-update preflight；Wan 链路已验证训练、动作采样和单条视频，尚未重新运行完整 256 视频实验。其余任务状态与待办以其 `module.json`、`TASKS.md` 为准。
+**当前状态（2026-12-06 更新）：四大核心应用的代码实现与审稿级归因审计均已迁入本仓库（2D Darcy Flow、1D+$t$ Burgers、3D ShapeNet 形状补全、Franka 7-DoF 6D 动作场），外加 Wan 1.3B input-level v2 与 SDFusion 历史基线。** 其余探索分支（`fluid_generation` 等）状态与待办以其 `module.json`、`TASKS.md` 为准。
+
+## 四大主力应用代码入口（ICML 2027 封板状态）
+
+| 应用 | 硬约束范式 | 代码目录 | 最新审计结果（截至 2026-12-06） |
+|---|---|---|---|
+| **2D Darcy Flow** | 值空间线性硬约束 | [`tasks/PDE_generation/darcy_dit_suite/`](tasks/PDE_generation/darcy_dit_suite/README.md) · [`neural_basis_darcy/`](tasks/PDE_generation/neural_basis_darcy/README.md) | 128×128，3 种子未观测 MSE `4.054±0.036×10⁻⁴`（较解析基降 10×+），FP64 残差 `8.6×10⁻¹⁷`，未观测 Energy Score 胜硬条件高斯后验 **-57.1%**（928/1000） |
+| **1D+$t$ Burgers** | 值空间高密度时空硬约束 | [`tasks/PDE_generation/burgers_sobolev_cnf/`](tasks/PDE_generation/burgers_sobolev_cnf/README.md) | 1,000 锚点满秩（残差 `6.9×10⁻¹⁵`），Test500 非锚点 MSE **0.853%**，同 $\tau=0.10$ 下 $H^2$ 降 PDE 残差 **91.7%**（500/500），胜最强自适应立方 B-Spline **-7.6%** |
+| **3D ShapeNet 补全** | 定义域微分同胚 + 1-Step IFT | [`tasks/shape_completion/hunyuan3d_cnf_warp/`](tasks/shape_completion/hunyuan3d_cnf_warp/README.md) · [`hunyuan3d_dit_lora_cnf/`](tasks/shape_completion/hunyuan3d_dit_lora_cnf/README.md) | 64 把零交集椅同底模 Hidden CD 显著胜刚性/CPD/3D TPS/全向 P2P（**-13.1%~-61.2%**），0/64 折叠，全三维证书 `CNF-LoRA v2` 达 **64/64**（最差体积 $\min\det J$ 翻倍至 `0.154`） |
+| **Franka 6D 动作场** | 值空间非线性 FK + $H^2$ 平滑 | [`tasks/action_generation/franka_6d_fk_cnf/`](tasks/action_generation/franka_6d_fk_cnf/README.md) | 3 种子 **9,930/9,930** 精确过 4 个 6D 夹爪位姿且 65 帧零越限，500 Hz MuJoCo 通过率 **11%→89%**（压倒 PCFM-FK 3/100），整臂 RMSE 比无先验降 **38%** 且保多模态 |
 
 ## 仓库分工
 
@@ -14,7 +23,7 @@ tasks/
   video_generation/      受约束中间场驱动的视频/world model
   deformation/           handle/Jacobian 约束下的形变生成
   fluid_generation/      无散度结构与测试时观测的组合
-  pde_generation/        初边值约束下的物理场生成
+  PDE_generation/        初边值约束下的物理场生成
 schemas/                 任务元数据和实验结果格式
 tests/                   共享核心与仓库契约测试
 scripts/                 仓库检查、任务状态等轻量工具
@@ -31,7 +40,7 @@ external/                第三方仓库/权重的来源与版本记录
 
 先看 [协作任务与认领](docs/workstreams.md)，再看 [接口契约](docs/contracts.md) 和自己任务的 `TASKS.md`。
 
-面向合作者的六个应用进展、已有证据与验收要求汇总在 [Applications 进展与协作认领](docs/applications_status_collaboration.md)，可直接复制到飞书文档。
+各应用的方法、对照实验和复现入口见[实验文档总索引](docs/applications/README.md)。早期任务分工见[Applications 协作记录](docs/applications_status_collaboration.md)。
 
 仓库元数据检查仅需 Python 3.10+：
 

@@ -123,4 +123,8 @@ CNF 硬投影适用于观测点能分辨的平滑场；对含高频的场加稀�
 | train_burgers.py | Burgers 动态任务：训练 + 评估一体 |
 | train_darcy_fm.py | Darcy 固定 Fourier 基：训练 |
 | eval_darcy_fm.py | Darcy 固定 Fourier 基：评估 |
-| [neural_basis_darcy/](neural_basis_darcy/README.md) | **新方法**：Darcy 约束感知 MLP-289 神经基 + PCA 对齐 + `std_proj` CNF 生成（1,000 留出场 rel MSE `5.34e-3 → 5.25e-4`，降 10.2×） |
+| [neural_basis_darcy/](neural_basis_darcy/README.md) | Darcy 约束感知 MLP-289 神经基 + PCA 对齐 + `std_proj` CNF 生成（同 MLP-FM 下 rel MSE 降 10.4×） |
+| [darcy_dit_suite/](darcy_dit_suite/README.md) | **12.1–12.5 更新**：Darcy `Trans-289` 基底、17-Band AdaLN-Zero DiT、3 种子复现、硬条件高斯后验 Energy Score（-57.1%）与逐步/终点/ECI 采样归因 |
+| [burgers_sobolev_cnf/](burgers_sobolev_cnf/README.md) | **12.1–12.5 更新**：Burgers Sobolev $H^2$ 可分离神经基 + 统一 Tikhonov 空间 $z_w$（$\tau=0.10$）+ 同 $\tau$ 独立 $H^2$ 消融、自适应张量立方 B-Spline 与 ECI/PCFM 对照 |
+
+应用实验归档见 [../../docs/applications/pde_generation/README.md](../../docs/applications/pde_generation/README.md)。

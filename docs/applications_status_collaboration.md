@@ -393,6 +393,10 @@ Application / 工作项：
 - [3D 任务](../tasks/shape_completion/TASKS.md)
 - [形变任务](../tasks/deformation/TASKS.md)
 - [流体任务](../tasks/fluid_generation/TASKS.md)
-- [PDE 任务](../tasks/pde_generation/TASKS.md)
+- [PDE 任务](../tasks/PDE_generation/README.md)
 
 后续每次更新，注明新增结果对应的配置和路径；若发现数据/评测 bug，明确标记被替代的结果，避免合作者继续引用过期结论。
+
+## 13. 应用实验归档（2026-12-01）
+
+可移植的中文方法、协议、结果与限制归档见 [docs/applications/README.md](applications/README.md)。本文件保留 2026-11-14 历史快照，引用旧结论时请以标注日期和协议为准。

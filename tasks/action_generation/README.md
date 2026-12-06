@@ -42,3 +42,13 @@ python -m unittest discover -s tasks/action_generation/tests -v
 ```
 
 当前只有目录说明，没有任务测试；默认仓库 CI 不等于本任务实验已经通过。
+
+## 已迁入实验实现：Franka 7-DoF 6D 位姿动作场（$H^2$-Smooth FK-CNF）
+
+除协作骨架 `src/gcnf_action_generation/` 外，本目录已迁入完整的 **DROID-1.0.1 6D 末端位姿硬约束动作场**实现与 14 组对照审计代码：
+
+- [franka_6d_fk_cnf/README.md](franka_6d_fk_cnf/README.md) · [完整实验报告](franka_6d_fk_cnf/REPORT.md)
+  - 连续三次 B-Spline（24×7）+ 6 层条件 DiT Flow Matching + **$H^2$ 平滑 Schur 降维（161→28 维）有界 FP64 SLSQP + 65 帧保锚点 QP 修复**；
+  - 3 种子共 **9,930/9,930 条轨迹精确过 4 个 6D 夹爪位姿且 65 帧零越限**；500 Hz MuJoCo 执行通过率由欧氏投影的 **11/100 跃升至 86–89/100**（中位力矩饱和 99.65%→0%，压倒 250 NFE `PCFM-FK` 的 3/100）；同 $H^2$ 求解器下生成先验较 `Zero-Prior` 整臂关节 RMSE 降 **38%** 且保留多模态路径与肘部多样性。
+
+应用实验归档见 [../../docs/applications/action_generation/README.md](../../docs/applications/action_generation/README.md)。

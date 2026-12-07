@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "generative-cnf-pde-generation"
+version = "0.1.0"
+description = "PDE field generation experiments (2D Darcy & 1D+t Burgers) for Generative CNF"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "generative-cnf==0.1.0",
+  "numpy>=1.24",
+  "torch>=2.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

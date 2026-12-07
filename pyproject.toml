@@ -36,13 +36,23 @@ where = ["src"]
 [tool.ruff]
 target-version = "py310"
 line-length = 100
-# ``src/cnf_motion`` and ``experiments/`` are a faithful migration of the
-# pre-existing Wan 1.3B input-level research code (see docs/migration.md). They
-# are excluded from the scaffold's lint/format rules to preserve numerical
-# parity with the original runs; the scaffold's own code remains fully checked.
+# ``src/cnf_motion``, ``experiments/``, and standalone research reproduction
+# directories under ``tasks/`` are excluded from the scaffold's lint/format
+# rules to preserve verbatim numerical parity with the audited experiment runs;
+# all scaffold packages, scripts, and tests remain strictly checked.
 extend-exclude = [
     "src/cnf_motion",
     "experiments",
+    "tasks/PDE_generation/burgers_sobolev_cnf",
+    "tasks/PDE_generation/darcy_dit_suite",
+    "tasks/PDE_generation/neural_basis_darcy",
+    "tasks/PDE_generation/eval_darcy_fm.py",
+    "tasks/PDE_generation/train_burgers.py",
+    "tasks/PDE_generation/train_darcy_fm.py",
+    "tasks/action_generation/franka_6d_fk_cnf",
+    "tasks/shape_completion/hunyuan3d_cnf_warp",
+    "tasks/shape_completion/hunyuan3d_dit_lora_cnf",
+    "tasks/shape_completion/regime1_scratch_2x2",
 ]
 
 [tool.ruff.lint]

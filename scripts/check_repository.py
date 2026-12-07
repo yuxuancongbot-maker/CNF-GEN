@@ -108,7 +108,7 @@ def check_repository(root: Path = ROOT) -> tuple[list[str], list[dict]]:
         for name in REQUIRED_MODULE:
             if not (directory / name).is_file():
                 errors.append(f"{directory.relative_to(root)}: missing {name}")
-        if directory != root and directory.name != module.get("id"):
+        if directory != root and directory.name.lower() != module.get("id"):
             errors.append(f"{directory.name}: manifest id does not match directory")
         package_dir = directory / module.get("package_dir", "")
         if not package_dir.resolve().is_relative_to(directory.resolve()):

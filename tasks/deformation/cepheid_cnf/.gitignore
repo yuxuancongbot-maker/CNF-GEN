@@ -1,0 +1,2 @@
+outputs/final_matrix/tier1_samples/*.npz
+__pycache__/

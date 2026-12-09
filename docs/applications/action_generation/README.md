@@ -1,5 +1,7 @@
 # 动作生成归档
 
+2026-12-09 新增 6,000 次 Franka 仿真，覆盖十次采样与同一 H² 末端层下的 FM、PCFM-FK 对照。[结果及逐次记录](../review_audit_20261209.md#franka-全采样执行)
+
 更新时间 2026-12-06
 范围：稀疏 6D 末端位姿 / 姿态条件下的连续机械臂关节轨迹生成。主力 **Franka 6D 位姿动作场（$H^2$-Smooth FK-CNF）** 完整实现与 14 组 MuJoCo 审计代码已迁入 [`tasks/action_generation/franka_6d_fk_cnf/`](../../../tasks/action_generation/franka_6d_fk_cnf/README.md)。
 代码与 runbook：[动作任务 README](../../../tasks/action_generation/README.md) · [Franka 6D 代码与说明](../../../tasks/action_generation/franka_6d_fk_cnf/README.md)

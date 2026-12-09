@@ -1,5 +1,7 @@
 # PDE 场生成归档
 
+2026-12-09 新增 Darcy 高斯后验方差审计和 Burgers 的 PDEBench 残差复算。下方 12.5 记录中的 Burgers 导数残差使用旧口径。[补充评测及逐场记录](../review_audit_20261209.md)
+
 更新时间：2026-12-06
 范围：在初边值与稀疏观测下生成物理场。Darcy 与 Burgers 是两套独立任务、独立数据、独立模型与独立指标；本文不把它们合并成一个“流体结果”。
 代码与命令：[PDE 任务 README](../../../tasks/PDE_generation/README.md) · [Darcy DiT & 归因套件](../../../tasks/PDE_generation/darcy_dit_suite/README.md) · [Burgers Sobolev v3 & 归因套件](../../../tasks/PDE_generation/burgers_sobolev_cnf/README.md)

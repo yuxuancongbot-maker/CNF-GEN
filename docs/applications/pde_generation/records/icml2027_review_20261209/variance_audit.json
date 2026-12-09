@@ -1,0 +1,19 @@
+{
+  "n_fields": 1000,
+  "formula": "E relative draw MSE = relative mean MSE + tr(field conditional covariance) / unobserved target energy",
+  "n_draws": 20,
+  "anchor_rank": 200,
+  "nullity": 89,
+  "coef_std_min": 8.91360699069478e-05,
+  "coef_std_max": 4.08557951117497,
+  "covariance_trace_unobserved": 0.0004385441623052224,
+  "relative_mse_from_covariance": 0.012845596064484365,
+  "deterministic_relative_mse": 0.00041670954608286276,
+  "analytic_expected_draw_relative_mse": 0.013262305610567227,
+  "archived_draw_relative_mse": 0.013282103515289032,
+  "analytic_expected_mean20_relative_mse": 0.0010589893493070809,
+  "archived_mean20_relative_mse": 0.001077833764420142,
+  "orthogonality_error": 1.5543122344752192e-15,
+  "residual_null_action": 9.71445146547012e-17,
+  "operator_anchor_match": 0.0
+}

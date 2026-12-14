@@ -1,0 +1,11 @@
+# Additional diagnostics, specified after original H.1 and the seed 211 follow-up
+
+## Does a fixed change to ensemble spread suffice?
+
+On the H.1 Burgers MLP stepwise QR trajectories, fit one nonnegative scalar per training seed on fields 8000..8999 only. Minimize raw ES on the unobserved region with the exact phase-four scale fitter on [0,10]. Keep the mean of each 20-draw ensemble unchanged and multiply its deviations by that scalar. All members satisfy the same linear observations, which this operation preserves. This intervenes only on amplitude, with fixed directions, mean and draw count. Compare against the original ensemble, the independent scaled Gaussian and the sample-centered Gaussian on the same FM mean as in phase four. Fit the latter by the identical procedure. Retain the old Gaussian control with a separate scale per seed, not a per-field scale. For seed 211 replay cached coefficients and verify against the old controls. Reuse H.1 evaluation noise for all. No change in model parameters or sampling budgets. Do not interpret this intervention as posterior recovery or attribute differences across entire trajectories uniquely to the projection step.
+
+Primary diagnostic is change of raw ES against unmodified FM on fields 9000..9999. Does the modified ensemble beat the scaled Gaussian on raw ES across the three seed pairs? Report full per-seed and paired field summaries of raw ES, relative ES, MSE and its split, raw ES terms, and violations of absolute observation tolerance 1e-6. Check mean preservation. Report intervals on the mean across seeds with the same 10,000 paired field resamples as the main protocol. These are exploratory contrasts without multiplicity control. No selection by test score.
+
+## Missing scores in the Darcy table
+
+Recompute the three table-top seed 211 relative energy scores using the archived MLP generators on Fourier, POD and MLP-PCA. Reproduce the original standardized projection, FP32 coefficient conversion, 20 draws, 50 Euler steps, seed 123+i, and unobserved evaluation. Compare each field's MSE with the original saved values. Report only as comparable if the mean MSE matches to relative tolerance 0.001, all values are finite and the original observations meet tolerance 1e-6 at solve. Also disclose errors after conversion.

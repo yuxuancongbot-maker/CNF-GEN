@@ -1,17 +1,17 @@
 # Generative CNF
 
-为生成神经场提供测试时点值与微分硬约束；在满足要求的同时，评估生成质量和可行多样性。
+本项目研究如何用 Constrained Neural Fields（CNF）修正生成模型的样本，并检查硬约束满足后，未观测区域的精度、样本差异和下游执行效果如何变化。
 
-**当前状态（2026-12-06 更新）：四大核心应用的代码实现与审稿级归因审计均已迁入本仓库（2D Darcy Flow、1D+$t$ Burgers、3D ShapeNet 形状补全、Franka 7-DoF 6D 动作场），外加 Wan 1.3B input-level v2 与 SDFusion 历史基线。** 其余探索分支（`fluid_generation` 等）状态与待办以其 `module.json`、`TASKS.md` 为准。
+## 研究代码入口
 
-## 四大主力应用代码入口（ICML 2027 封板状态）
+| 应用 | 实现与运行说明 | 对照实验 |
+|---|---|---|
+| 2D Darcy 流 | [神经基](tasks/PDE_generation/neural_basis_darcy/README.md) · [DiT](tasks/PDE_generation/darcy_dit_suite/README.md) | 修正传播、核长度与条件先验 |
+| 1D + 时间 Burgers 方程 | [Sobolev 基与样条](tasks/PDE_generation/burgers_sobolev_cnf/README.md) | 投影调度、集合评分与物理残差 |
+| ShapeNet 形状补全 | [Hunyuan3D 坐标形变](tasks/shape_completion/hunyuan3d_cnf_warp/README.md) · [LoRA](tasks/shape_completion/hunyuan3d_dit_lora_cnf/README.md) | 隐藏表面误差与两次采样差异 |
+| Franka 机械臂 | [6D 位姿约束](tasks/action_generation/franka_6d_fk_cnf/README.md) | 速度与加速度惩罚、避障筛选及闭环回放 |
 
-| 应用 | 硬约束范式 | 代码目录 | 最新审计结果（截至 2026-12-06） |
-|---|---|---|---|
-| **2D Darcy Flow** | 值空间线性硬约束 | [`tasks/PDE_generation/darcy_dit_suite/`](tasks/PDE_generation/darcy_dit_suite/README.md) · [`neural_basis_darcy/`](tasks/PDE_generation/neural_basis_darcy/README.md) | 128×128，3 种子未观测 MSE `4.054±0.036×10⁻⁴`（较解析基降 10×+），FP64 残差 `8.6×10⁻¹⁷`，未观测 Energy Score 胜硬条件高斯后验 **-57.1%**（928/1000） |
-| **1D+$t$ Burgers** | 值空间高密度时空硬约束 | [`tasks/PDE_generation/burgers_sobolev_cnf/`](tasks/PDE_generation/burgers_sobolev_cnf/README.md) | 1,000 锚点满秩（残差 `6.9×10⁻¹⁵`），Test500 非锚点 MSE **0.853%**，同 $\tau=0.10$ 下 $H^2$ 降 PDE 残差 **91.7%**（500/500），胜最强自适应立方 B-Spline **-7.6%** |
-| **3D ShapeNet 补全** | 定义域微分同胚 + 1-Step IFT | [`tasks/shape_completion/hunyuan3d_cnf_warp/`](tasks/shape_completion/hunyuan3d_cnf_warp/README.md) · [`hunyuan3d_dit_lora_cnf/`](tasks/shape_completion/hunyuan3d_dit_lora_cnf/README.md) | 64 把零交集椅同底模 Hidden CD 显著胜刚性/CPD/3D TPS/全向 P2P（**-13.1%~-61.2%**），0/64 折叠，全三维证书 `CNF-LoRA v2` 达 **64/64**（最差体积 $\min\det J$ 翻倍至 `0.154`） |
-| **Franka 6D 动作场** | 值空间非线性 FK + $H^2$ 平滑 | [`tasks/action_generation/franka_6d_fk_cnf/`](tasks/action_generation/franka_6d_fk_cnf/README.md) | 3 种子 **9,930/9,930** 精确过 4 个 6D 夹爪位姿且 65 帧零越限，500 Hz MuJoCo 通过率 **11%→89%**（压倒 PCFM-FK 3/100），整臂 RMSE 比无先验降 **38%** 且保多模态 |
+复现实验从 [ICML 运行指南](experiments/icml2027/README.md) 开始。指南列出快照结构、各阶段依赖、三种子评测和绘图命令。历史结果可在 [12 月 9 日复核记录](docs/applications/review_audit_20261209.md) 和 [各应用实验文档](docs/applications/README.md) 中查阅。数据、模型权重和仿真资源需单独准备。
 
 ## 仓库分工
 
@@ -24,6 +24,7 @@ tasks/
   deformation/           handle/Jacobian 约束下的形变生成
   fluid_generation/      无散度结构与测试时观测的组合
   PDE_generation/        初边值约束下的物理场生成
+experiments/icml2027/    跨应用实验、固定协议、汇总和绘图
 schemas/                 任务元数据和实验结果格式
 tests/                   共享核心与仓库契约测试
 scripts/                 仓库检查、任务状态等轻量工具
@@ -69,7 +70,7 @@ source .venv-action/bin/activate
 python -m pip install -e '.[dev]' -e tasks/action_generation
 ```
 
-多数任务包仍只含骨架；`tasks/shape_completion/` 已实现训练/评测入口并通过离线测试与 preflight，其外部 SDFusion 与权重须显式配置，安装本身不会下载 PyTorch、数据或权重。其他任务的配置模板仍未执行，不能当成可运行 pipeline。
+各研究任务使用独立的依赖和外部资源。安装共享包不会下载 PyTorch、数据集或模型权重。请按上面的任务说明配置环境。
 
 ## 已迁入的 faithful 实验代码
 

@@ -2,7 +2,7 @@
 
 完整开发者约定见 [AGENT.md](AGENT.md)；应用进展与认领见 [Applications 协作文档](docs/applications_status_collaboration.md)。本文件保留编码助手的快速入口。
 
-这是多任务研究 monorepo；当前仅有协作骨架、包占位和可执行仓库检查，算法尚未迁入。先运行 `git status --short` 和 `rg --files`，阅读认领模块的 README、TASKS 与 `docs/contracts.md`。
+各应用实现保留在 `tasks/` 下，跨应用实验的入口和依赖顺序见 [ICML 复现说明](experiments/icml2027/README.md)。先运行 `git status --short` 和 `rg --files`，阅读认领模块的 README、TASKS 与 `docs/contracts.md`。
 
 - 共享代码放 `src/gcnf/`；任务实现放 `tasks/<task>/src/gcnf_<task>/`。新模块遵循任务模板。
 - 任务可导入 `gcnf`；core 禁止导入 `gcnf_<task>`；任务禁止直接互相导入，数据交换走版本化产物契约。

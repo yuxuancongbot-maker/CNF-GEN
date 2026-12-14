@@ -19,13 +19,8 @@ import numpy as np
 from scipy.interpolate import BSpline
 from scipy.optimize import Bounds, LinearConstraint, minimize
 
-THIS_DIR = Path(__file__).resolve().parent
-FK_CNF = Path('/home/gcp-vm-new/workspace/cvpr2027/experiments/motion_field_fk_cnf_20261203')
-import sys
-if str(FK_CNF) not in sys.path:
-    sys.path.insert(0, str(FK_CNF))
-
-from eval_common import (  # noqa: E402
+from franka_paths import POSE_DATASET
+from eval_common import (
     DT, DURATION, KNOTS, N_COEFF, POS, ROOT as FK_ROOT, TORQUE_LIMITS,
     fk_full, load_pose_dataset, load_scene, physical_joint_limits,
 )
@@ -33,6 +28,8 @@ from reference_projection import (  # noqa: E402
     BAD, FD_EPS, MAX_ITER, N_RETRIES, REFINE_STEPS, TOL,
     ClipProblem, build_basis as build_ref_basis, max_abs,
 )
+
+THIS_DIR = Path(__file__).resolve().parent
 
 ANCHOR_U = np.asarray(POS, dtype=float) * DT / DURATION
 T_SEC = np.arange(65, dtype=float) * DT
@@ -51,19 +48,19 @@ def log(msg: str, log_path: str | Path | None = None) -> None:
             f.write(line + '\n')
 
 
-def build_bspline_mats():
+def build_bspline_mats(derivative_order: int = 2):
     """Return (B65, B_anchor, D0, Df, Qw) for the clamped cubic B-spline."""
     B65 = BSpline.design_matrix(U_GRID, KNOTS, 3).toarray()
     Banch = BSpline.design_matrix(ANCHOR_U, KNOTS, 3).toarray()
     n_basis = 24
-    D2 = np.empty((65, n_basis), dtype=float)
+    derivatives = np.empty((65, n_basis), dtype=float)
     for k in range(n_basis):
         c = np.zeros(n_basis)
         c[k] = 1.0
         spl = BSpline(KNOTS, c, 3)
-        D2[:, k] = spl.derivative(2)(U_GRID) / (DURATION ** 2)
-    D0 = D2[:, :1]
-    Df = D2[:, 1:]
+        derivatives[:, k] = spl.derivative(derivative_order)(U_GRID) / DURATION**derivative_order
+    D0 = derivatives[:, :1]
+    Df = derivatives[:, 1:]
     w = np.full(65, DT, dtype=float)
     w[0] *= 0.5
     w[-1] *= 0.5
@@ -353,14 +350,14 @@ class SolverConfig:
 
 
 class BoundedSmoothSolver:
-    def __init__(self, model=None, site=None, link4=None, jnt_range=None):
+    def __init__(self, model=None, site=None, link4=None, jnt_range=None, *, derivative_order=2):
         if model is None:
             model, site, link4 = load_scene()
         self.model = model
         self.site = site
         self.link4 = link4
         self.jnt_range = np.asarray(physical_joint_limits(model) if jnt_range is None else jnt_range, dtype=float)
-        self.B65, self.Banch, self.D0, self.Df, self.Qw = build_bspline_mats()
+        self.B65, self.Banch, self.D0, self.Df, self.Qw = build_bspline_mats(derivative_order)
         self._smat_cache: dict[float, dict] = {}
         self._sbasis_cache: dict[float, dict] = {}
 
@@ -628,13 +625,13 @@ _W_LAM = None
 _W_CFG = None
 
 
-def _init_worker(lam, cfg_dict):
+def _init_worker(lam, cfg_dict, derivative_order):
     os.environ['OMP_NUM_THREADS'] = '1'
     os.environ['MKL_NUM_THREADS'] = '1'
     os.environ['OPENBLAS_NUM_THREADS'] = '1'
     os.environ['NUMEXPR_NUM_THREADS'] = '1'
     global _W_SOLVER, _W_LAM, _W_CFG
-    _W_SOLVER = BoundedSmoothSolver()
+    _W_SOLVER = BoundedSmoothSolver(derivative_order=derivative_order)
     _W_LAM = float(lam)
     _W_CFG = SolverConfig(**cfg_dict)
 
@@ -659,7 +656,8 @@ def _project_one(args):
         }
 
 
-def project_controls(c_priors, q0s, p_targets, R_targets, lam, n_workers=4, config: SolverConfig | None = None):
+def project_controls(c_priors, q0s, p_targets, R_targets, lam, n_workers=4,
+                     config: SolverConfig | None = None, *, derivative_order=2):
     """Project (N,24,7) controls. Returns (c_out, q_out, reports)."""
     config = config or SolverConfig()
     c_priors = np.asarray(c_priors, dtype=float)
@@ -678,7 +676,7 @@ def project_controls(c_priors, q0s, p_targets, R_targets, lam, n_workers=4, conf
     c_out = np.empty_like(c_priors)
     q_out = np.empty((n, 65, 7), dtype=float)
     reports = [None] * n
-    with ctx.Pool(processes=n_workers, initializer=_init_worker, initargs=(float(lam), cfg_dict)) as pool:
+    with ctx.Pool(processes=n_workers, initializer=_init_worker, initargs=(float(lam), cfg_dict, derivative_order)) as pool:
         for i, co, qo, rep in pool.imap_unordered(_project_one, tasks, chunksize=1):
             c_out[i] = co
             q_out[i] = qo
@@ -777,7 +775,8 @@ def raw_controls_for_split(raw: dict, split: dict) -> np.ndarray:
 
 def project_raw_file(raw_path: str | Path, split: dict, lam: float, out_path: str | Path,
                      method: str, seed: int, n_workers: int = 4, prior_mode: str = 'raw',
-                     config: SolverConfig | None = None, log_path: str | Path | None = None) -> dict:
+                     config: SolverConfig | None = None, log_path: str | Path | None = None,
+                     *, derivative_order=2) -> dict:
     """Project a raw NPZ file (N,D,24,7) onto bounded smooth manifold.
 
     prior_mode: 'raw' uses raw controls as prior; 'zero_q0' uses constant q0 prior; 'euclidean' forces lam=0.
@@ -803,9 +802,12 @@ def project_raw_file(raw_path: str | Path, split: dict, lam: float, out_path: st
             c_flat[i] = np.repeat(q0_flat[i][None, :], 24, axis=0)
     lam_use = 0.0 if prior_mode == 'euclidean' else float(lam)
 
-    log(f'project_raw_file {method} raw={raw_path} N={N} D={D} lam={lam_use:g} workers={n_workers}', log_path)
+    log(f'project_raw_file {method} raw={raw_path} N={N} D={D} lam={lam_use:g} order={derivative_order} workers={n_workers}', log_path)
     t0 = time.time()
-    c_out, q_out, reports = project_controls(c_flat, q0_flat, p_flat, R_flat, lam_use, n_workers=n_workers, config=config)
+    c_out, q_out, reports = project_controls(
+        c_flat, q0_flat, p_flat, R_flat, lam_use, n_workers=n_workers, config=config,
+        derivative_order=derivative_order,
+    )
     elapsed = time.time() - t0
 
     c_out = c_out.reshape(N, D, 24, 7)
@@ -1009,7 +1011,7 @@ def select_lambda(raw_val_path: str | Path, out_path: str | Path, candidates=Non
     candidates = [0.03, 0.1, 0.3, 1.0] if candidates is None else [float(x) for x in candidates]
     raw = load_raw_npz(raw_val_path)
     raw = normalize_raw(raw)
-    data = load_pose_dataset(FK_CNF / 'data' / 'pose_dataset_eval.npz')
+    data = load_pose_dataset(POSE_DATASET)
     val = load_split(data, 'val')
     c_val = raw_controls_for_split(raw, val)  # (90,D,24,7)
     N, D = c_val.shape[:2]
@@ -1204,11 +1206,12 @@ def cmd_select_lambda(args):
 
 
 def cmd_project(args):
-    data = load_pose_dataset(FK_CNF / 'data' / 'pose_dataset_eval.npz')
+    data = load_pose_dataset(POSE_DATASET)
     split = load_split(data, args.split)
     cfg = SolverConfig(tol=args.tol, max_iter=args.max_iter, n_retries=args.n_retries)
     project_raw_file(args.raw, split, args.lam, args.out, args.method, args.seed,
-                     n_workers=args.workers, prior_mode=args.prior_mode, config=cfg, log_path=args.log)
+                     n_workers=args.workers, prior_mode=args.prior_mode, config=cfg, log_path=args.log,
+                     derivative_order=args.derivative_order)
 
 
 def cmd_verify_2pi(args):
@@ -1219,7 +1222,7 @@ def cmd_verify_2pi(args):
     log('verify_2pi start', log_path)
     model, site, link4 = load_scene_cached()
     solver = BoundedSmoothSolver(model, site, link4)
-    data = load_pose_dataset(FK_CNF / 'data' / 'pose_dataset_eval.npz')
+    data = load_pose_dataset(POSE_DATASET)
     test = load_split(data, 'test')
     # pick a clip
     i = 0
@@ -1252,6 +1255,8 @@ def build_parser():
     sp.set_defaults(func=cmd_select_lambda)
 
     sp = sub.add_parser('project')
+    sp.add_argument('--derivative-order', type=int, choices=(1, 2), default=2,
+                    help='1 for velocity cost, 2 for acceleration cost')
     sp.add_argument('--raw', required=True)
     sp.add_argument('--split', default='test', choices=['train', 'val', 'test'])
     sp.add_argument('--lam', type=float, required=True)

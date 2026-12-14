@@ -2,6 +2,20 @@
 
 PDEBench 2D Darcy Flow（`128×128` 网格，9,000 训练 / 1,000 留出测试，`m=200` 固定传感器，`K=289` 基模式，20 抽样/场，50 步 Euler）。
 
+## 运行顺序
+
+按 [归档位置说明](../README.md#神经基复现实验的归档位置) 设置 `GCNF_ARCHIVE_ROOT`，准备 Darcy HDF5 和已有的 `.tools/darcy-neural-basis-20261124/pca_std_suite/`。后者需要 `mlp_289_pca.npz`、`checkpoints/mlp_289_pca_std_cnf_fm.pt` 和 `results.json`。从仓库根目录执行以下命令，已有对应中间文件时可以复用。
+
+```bash
+suite=tasks/PDE_generation/darcy_dit_suite
+python "$suite/train_trans_basis.py"
+python "$suite/run_ablation_2x2.py"
+python "$suite/run_darcy_icml_suite.py"
+python "$suite/run_darcy_attribution_audit.py"
+```
+
+前两步写入归档下的 `.tools/darcy-transformer-ablation-20261201/`，第三步写入 `.tools/darcy-icml-suite-20261201/`，归因结果位于 `experiments/icml2027_attribution_20261205/darcy/`。训练与评估使用 CUDA。绘图需要 Matplotlib，双 PDE 图还依赖 Burgers 三个版本的摘要文件。
+
 ## 代码说明
 
 - `models_transformer.py`：传感器感知 Cross-Attention 神经基（`Trans-289`, 0.462M）与 17 能量带 AdaLN-Zero DiT（3.76M）。

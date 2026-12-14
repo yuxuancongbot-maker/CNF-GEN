@@ -29,15 +29,16 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from franka_paths import POSE_DATASET, input_file
 from model import load_dit_from_checkpoint
 from train import ANCHORS, controls_from_beta, pose_condition, trajectory
 
-DEFAULT_CHECKPOINT = "/home/gcp-vm-new/workspace/cvpr2027/experiments/motion_field_fk_cnf_20261203/checkpoints/base_seed211.pt"
+DEFAULT_CHECKPOINT = str(input_file("checkpoints/base_seed211.pt"))
 ALGORITHM_URL = "https://arxiv.org/html/2506.04171v2"
 
 
 def load_data(split: str):
-    with np.load(ROOT / "data" / "pose_dataset_eval.npz") as ds:
+    with np.load(POSE_DATASET) as ds:
         q = ds[f"q_{split}"]
         p = ds[f"p_{split}"][:, list(ANCHORS)]
         R = ds[f"R_{split}"][:, list(ANCHORS)]

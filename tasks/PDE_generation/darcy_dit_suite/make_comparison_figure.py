@@ -4,21 +4,26 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
-WORK_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-transformer-ablation-20261201")
-REPO_DARCY = Path("/home/gcp-vm-new/workspace/cvpr2027/.cnf-gen-push-prepared/tasks/PDE_generation/neural_basis_darcy")
+ARCHIVE_ROOT = Path(
+    os.environ.get("GCNF_ARCHIVE_ROOT", Path(__file__).resolve().parents[3] / "datasets/cvpr2027")
+).expanduser().resolve()
+WORK_DIR = ARCHIVE_ROOT / ".tools/darcy-transformer-ablation-20261201"
+SOURCE_DIR = Path(__file__).resolve().parent
+REPO_DARCY = SOURCE_DIR.parent / "neural_basis_darcy"
 
 
 def run_sample():
     import h5py
     import torch
 
-    for p in (WORK_DIR, REPO_DARCY):
-        if str(p) not in sys.path:
+    for p in (SOURCE_DIR, REPO_DARCY):
+        if sys.path[:1] != [str(p)]:
             sys.path.insert(0, str(p))
 
     from darcy_neural_basis import GRID_N, N_BASIS, project_standardized

@@ -2,6 +2,21 @@
 
 PDEBench 1D+$t$ Nonlinear Burgers（$\nu=0.01$，`201×1,024` 时空网格，9,000 训练 / 100 标准 + 500 扩展留出测试，`m=1,000` 锚点 = 20 均匀时刻 × 50 随机空间点，`K=65×20=1,300` 可分离基）。
 
+## 运行顺序
+
+按 [归档位置说明](../README.md#神经基复现实验的归档位置) 设置 `GCNF_ARCHIVE_ROOT` 并准备 Burgers HDF5。需要带 CUDA 的 PyTorch、NumPy、h5py，样条基对照还需要 SciPy。从仓库根目录执行以下命令，已有对应中间文件时可以复用。
+
+```bash
+suite=tasks/PDE_generation/burgers_sobolev_cnf
+python "$suite/run_burgers_neural_cnf.py"
+python "$suite/run_burgers_v2_sobolev.py"
+python "$suite/run_burgers_v3_unified.py"
+python "$suite/run_burgers_v3_small_control.py"
+python "$suite/run_burgers_attribution.py"
+```
+
+各版本的基、权重和结果位于归档下的 `.tools/burgers-neural-basis-20261201/`。归因脚本读取这些产物并将对照模型和结果写入 `experiments/icml2027_attribution_20261205/burgers/`。下表保留原实验的残差计算口径。
+
 ## 代码说明
 
 - `run_burgers_neural_cnf.py`：`v1` 可分离神经基（无 Sobolev 正则）与基础 Flow Matching 架构。

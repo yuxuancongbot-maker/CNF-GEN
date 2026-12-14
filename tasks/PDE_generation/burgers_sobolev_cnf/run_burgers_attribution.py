@@ -39,16 +39,13 @@ import torch.nn as nn
 import torch.nn.functional as F
 from scipy.interpolate import BSpline
 
-OUT_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/experiments/icml2027_attribution_20261205/burgers")
-CKPT_DIR = OUT_DIR / "checkpoints"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-CKPT_DIR.mkdir(parents=True, exist_ok=True)
-
-BURG_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/burgers-neural-basis-20261201")
-if str(BURG_DIR) not in sys.path:
-    sys.path.insert(0, str(BURG_DIR))
+SOURCE_DIR = Path(__file__).resolve().parent
+if sys.path[:1] != [str(SOURCE_DIR)]:
+    sys.path.insert(0, str(SOURCE_DIR))
 
 from run_burgers_neural_cnf import (  # noqa: E402
+    ARCHIVE_ROOT,
+    WORK_DIR as BURG_DIR,
     BurgersFlowMLP,
     BurgersFlowTransformer,
     DATA_PATH,
@@ -70,6 +67,9 @@ from run_burgers_neural_cnf import (  # noqa: E402
     project_standardized,
 )
 from run_burgers_v3_unified import build_v3_model  # noqa: E402
+
+OUT_DIR = ARCHIVE_ROOT / "experiments/icml2027_attribution_20261205/burgers"
+CKPT_DIR = OUT_DIR / "checkpoints"
 
 TAU = 0.10
 N_TEST_EXT = 500
@@ -497,6 +497,7 @@ def train_unified_fm(
 
 
 def main():
+    CKPT_DIR.mkdir(parents=True, exist_ok=True)
     t_all = time.time()
     device = "cuda"
     print("=== Suite 2: Burgers 1D+t Controlled Attribution Suite ===", flush=True)

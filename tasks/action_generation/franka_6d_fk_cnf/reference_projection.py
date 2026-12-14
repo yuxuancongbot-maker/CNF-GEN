@@ -44,6 +44,7 @@ from scipy.interpolate import BSpline
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation
 
+from franka_paths import POSE_DATASET, input_file
 from eval_common import (
     DT, DURATION, N_COEFF, POS, ROOT,
     fk_full, load_pose_dataset, load_scene, model_hash, rotation_error,
@@ -59,7 +60,7 @@ PERTURB_SIGMA = 0.01      # rad, small coefficient perturbation
 IK_POS_TOL = 1e-3         # m, feasibility screen for saved IK controls
 IK_ROT_TOL = 1e-2         # rad, feasibility screen for saved IK controls
 BAD = 1e30                # finite JSON sentinel for non-finite diagnostics
-IK_PRED = ROOT / 'predictions' / 'ee_ik_single_seed211.npz'
+IK_PRED = input_file("predictions/ee_ik_single_seed211.npz")
 
 CONDITIONS = ('constant_q0', 'ik_single_seed211',
               'ik_single_seed211_perturbed_diagnostic')
@@ -291,7 +292,7 @@ def aggregate(rows):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--dataset', type=Path, default=ROOT / 'data' / 'pose_dataset_eval.npz')
+    p.add_argument('--dataset', type=Path, default=POSE_DATASET)
     p.add_argument('--predictions', type=Path, default=IK_PRED)
     p.add_argument('--out', type=Path, default=ROOT / 'results' / 'reference_projection.json')
     p.add_argument('--limit', type=int, default=0, help='debug: only first N clips')

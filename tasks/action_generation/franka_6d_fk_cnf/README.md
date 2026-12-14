@@ -2,6 +2,27 @@
 
 给定 Franka Panda 7 自由度机械臂起始关节姿态 $q_0 \in \mathbb{R}^7$ 与 4 个稀疏时刻（第 16、32、48、64 帧，总时长 $64/15 \approx 4.27\text{ s}$，15 Hz）的夹爪 6D $SE(3)$ 目标位姿 $\{(p_i, R_i)\}_{i=1}^4$，在连续三次 B-Spline 动作场空间生成平滑、物理可执行且多模态的 7 关节整臂轨迹，严格满足非线性正运动学约束 $\mathrm{FK}(q(t_i)) = (p_i, R_i)$ 与 65 帧物理关节限位。
 
+## 输入快照与运行目录
+
+使用解压后的可信快照，默认根目录为仓库内的 `datasets/cvpr2027/`。若另有存放位置，在运行前将 `GCNF_ARCHIVE_ROOT` 设为同时包含 `experiments/` 和 `.tools/` 的目录，推荐使用绝对路径。脚本从当前源码目录导入模型、训练器和投影器。
+
+| 快照内的相对目录 | 用途 |
+|---|---|
+| `experiments/motion_field_fk_full_20261203/` | `data/pose_dataset_eval.npz`、预训练权重和已生成轨迹 |
+| `experiments/motion_field_fk_cnf_20261203/` | 旧版数据与权重、经典 IK 的 `baselines.py` |
+| `experiments/motion_field_icml_20261202/sim/` | 场景 XML 与 `mujoco_eval.py` 控制器 |
+| `.tools/` | XML 引用的 Panda 网格及可选的 OSMesa 运行库 |
+
+`franka_paths.py` 优先查找本任务目录下的数据与权重，再依次查找上表前两处。输出路径与原命令行参数保持不变。场景加载时只在内存中更新 XML 网格目录。回放使用 MuJoCo 2.3.7，训练和生成另需 PyTorch，投影需要 NumPy 与 SciPy。
+
+在本目录内可先检查输入位置，无需 GPU。
+
+```bash
+python3 -c 'from franka_paths import POSE_DATASET, SCENE; print(POSE_DATASET, POSE_DATASET.is_file(), SCENE, SCENE.is_file())'
+```
+
+`project_smooth.py project` 默认使用 `--derivative-order 2` 惩罚加速度。传入 `--derivative-order 1` 改用速度惩罚。两者共享约束与求解器，权重扫描和配对回放见 [ICML 实验说明](../../../experiments/icml2027/README.md#franka)。
+
 ## 代码结构
 
 - `model.py`：6 层条件 DiT 速度场网络（23 个 B-Spline 自由控制 token，43 维仅含起始关节与 4×6D 位姿的条件输入）。

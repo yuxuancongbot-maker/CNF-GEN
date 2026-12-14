@@ -23,11 +23,12 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from franka_paths import POSE_DATASET, input_file
 from model import DiT, load_dit_from_checkpoint
 
 ROOT = Path(__file__).resolve().parent
-PYTHON = "/home/gcp-vm-new/workspace/cvpr2027/.tools/hardflow-d3il-20261201/.venv/bin/python"
-BASE_CKPT = ROOT / "checkpoints/base_seed211.pt"
+PYTHON = sys.executable
+BASE_CKPT = input_file("checkpoints/base_seed211.pt")
 GATE_PATH = ROOT / "results/smooth_gate.json"
 
 ANCHORS = (16, 32, 48, 64)
@@ -122,7 +123,7 @@ def trajectory(controls, basis):
 
 
 def load_train_data(device):
-    with np.load(ROOT / "data/pose_dataset_eval.npz") as ds:
+    with np.load(POSE_DATASET) as ds:
         q = torch.tensor(ds["q_train"], dtype=torch.float64, device=device)
         p = torch.tensor(ds["p_train"], dtype=torch.float64, device=device)
         R = torch.tensor(ds["R_train"], dtype=torch.float64, device=device)
@@ -209,7 +210,7 @@ def run_projector_gate(device=None, n_samples=8, seed=211):
     from ift_projector import Projector, _load_lambda
     lam = _load_lambda(lambda_path)
 
-    with np.load(ROOT / "data/pose_dataset_eval.npz") as ds:
+    with np.load(POSE_DATASET) as ds:
         q = torch.tensor(ds["q_train"][: max(n_samples, 8)], dtype=torch.float64, device=cpu)
         p = torch.tensor(ds["p_train"][: max(n_samples, 8)], dtype=torch.float64, device=cpu)
         R = torch.tensor(ds["R_train"][: max(n_samples, 8)], dtype=torch.float64, device=cpu)

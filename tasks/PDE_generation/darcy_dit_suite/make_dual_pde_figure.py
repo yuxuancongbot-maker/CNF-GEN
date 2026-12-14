@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -11,12 +12,15 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 import numpy as np
 
-DARCY_JSON = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-icml-suite-20261201/outputs/darcy_icml_suite_summary.json")
-BURG_V1_JSON = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/burgers-neural-basis-20261201/outputs/burgers_neural_summary.json")
-BURG_V2_JSON = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/burgers-neural-basis-20261201/outputs_v2/burgers_v2_summary.json")
-BURG_V3_JSON = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/burgers-neural-basis-20261201/outputs_v3/burgers_v3_summary.json")
-OUT_PNG = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-icml-suite-20261201/outputs/icml_dual_pde_darcy_burgers.png")
-PPT_ASSET = Path("/home/gcp-vm-new/workspace/cvpr2027/presentations/weekly_20261201_assets/icml_dual_pde_darcy_burgers.png")
+ARCHIVE_ROOT = Path(
+    os.environ.get("GCNF_ARCHIVE_ROOT", Path(__file__).resolve().parents[3] / "datasets/cvpr2027")
+).expanduser().resolve()
+DARCY_JSON = ARCHIVE_ROOT / ".tools/darcy-icml-suite-20261201/outputs/darcy_icml_suite_summary.json"
+BURG_V1_JSON = ARCHIVE_ROOT / ".tools/burgers-neural-basis-20261201/outputs/burgers_neural_summary.json"
+BURG_V2_JSON = ARCHIVE_ROOT / ".tools/burgers-neural-basis-20261201/outputs_v2/burgers_v2_summary.json"
+BURG_V3_JSON = ARCHIVE_ROOT / ".tools/burgers-neural-basis-20261201/outputs_v3/burgers_v3_summary.json"
+OUT_PNG = ARCHIVE_ROOT / ".tools/darcy-icml-suite-20261201/outputs/icml_dual_pde_darcy_burgers.png"
+PPT_ASSET = ARCHIVE_ROOT / "presentations/weekly_20261201_assets/icml_dual_pde_darcy_burgers.png"
 
 
 def configure_fonts():
@@ -225,6 +229,7 @@ def main():
                  fontsize=7.9, fontweight="bold", color="#1D4ED8" if idx_b == 3 else "#0F172A")
 
     fig.savefig(OUT_PNG, dpi=220)
+    PPT_ASSET.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(PPT_ASSET, dpi=220)
     plt.close(fig)
     print(f"Saved updated Dual-PDE v3 figure to {OUT_PNG}")

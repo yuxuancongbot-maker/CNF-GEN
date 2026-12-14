@@ -24,6 +24,10 @@ $$k(x, y) = \left(1 + s + \frac{s^2}{3}\right) e^{-s} + \gamma_{\mathrm{tr}} + \
    - **Stage 2**：直接在冻结的 Hunyuan3D-2mini 连续 FP64 神经场上做增量最小 RKHS 范数牛顿微调（Armijo 回溯），将全部 32 锚点连续残差压至 $10^{-14}\text{–}10^{-13}$；
    - **双向对称正立可见对齐（`align_visible_upright_sym`）**：仅使用可见深度首击点与 32 个可见锚点法向（零隐藏几何泄漏），限制纯绕 $+Y$ 偏航角旋转并采用双向配对消除单向 ICP 30% 缩水。
 
+## 归档评测
+
+`run_attribution_audit.py` 通过 `GCNF_ARCHIVE_ROOT` 读取已解压快照，默认使用仓库下的 `datasets/cvpr2027/`。结果写入 `GCNF_RUN_ROOT` 下的 `shape3d/`，默认位置为仓库下的 `runs/shape3d/`。两次采样的几何比较、资源目录和执行顺序见 [ICML 实验说明](../../../experiments/icml2027/README.md#shapenet)。
+
 ## 文件说明
 
 ```text

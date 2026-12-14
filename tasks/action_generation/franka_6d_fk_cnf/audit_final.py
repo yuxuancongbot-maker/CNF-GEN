@@ -10,12 +10,13 @@ import numpy as np
 from scipy.interpolate import BSpline
 from scipy.spatial.transform import Rotation
 
+from franka_paths import POSE_DATASET
 from eval_common import KNOTS, POS, fk_full, load_pose_dataset, load_scene, model_hash, physical_joint_limits
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 PRED = ROOT / "predictions"
-DATA = ROOT.parent / "motion_field_fk_cnf_20261203" / "data" / "pose_dataset_eval.npz"
+DATA = POSE_DATASET
 KEYS = (
     "continuous_ik_seed211", "anchor_ik_seed211", "anchor_ik_multi_seed211",
     "zero_prior_seed211", "raw_fm_seed211", "raw_fm_seed212", "raw_fm_seed213",

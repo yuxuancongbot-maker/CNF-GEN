@@ -29,6 +29,18 @@ pip install -r requirements.txt
 
 Darcy 文件包含 `tensor`（压力场）与 `nu`（渗透率场）两个数据集；Burgers 文件包含 `tensor`（时空场 u(x,t)）。把原始文件重命名为上面的本地文件名后放到 `datasets/pde/` 下即可。
 
+### 神经基复现实验的归档位置
+
+[Darcy DiT](darcy_dit_suite/README.md) 和 [Burgers Sobolev](burgers_sobolev_cnf/README.md) 使用原归档层级，默认根目录是仓库下的 `datasets/cvpr2027/`。如果归档存放在别处，在导入模块或启动脚本前将 `GCNF_ARCHIVE_ROOT` 设为包含 `.tools/` 和 `experiments/` 的目录。以下示例从仓库根目录执行。
+
+```bash
+export GCNF_ARCHIVE_ROOT="$PWD/datasets/cvpr2027"
+```
+
+在该目录下，两个数据文件分别为 `.tools/pde-repro-e551b35/datasets/pde/darcy.h5` 和 `.tools/pde-repro-e551b35/datasets/pde/burgers.nu0.01.h5`。运行脚本会在所选目录下写入实验产物。保留原始归档时请指向可写的工作副本。代码从仓库加载，归档中的 Python 文件无需加入 `PYTHONPATH`。
+
+下文的 Fourier 基线仍使用工作目录下的 `datasets/pde/`。独立的 [Darcy MLP](neural_basis_darcy/README.md) 流程使用 `--data`、`--out` 等参数。
+
 ## 三、任务与配置
 
 ### 3.1 Darcy（静态 PDE）

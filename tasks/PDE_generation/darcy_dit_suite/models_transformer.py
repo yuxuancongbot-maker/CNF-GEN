@@ -22,8 +22,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-REPO_DARCY = Path("/home/gcp-vm-new/workspace/cvpr2027/.cnf-gen-push-prepared/tasks/PDE_generation/neural_basis_darcy")
-if str(REPO_DARCY) not in sys.path:
+SOURCE_DIR = Path(__file__).resolve().parent
+REPO_DARCY = SOURCE_DIR.parent / "neural_basis_darcy"
+if sys.path[:1] != [str(REPO_DARCY)]:
     sys.path.insert(0, str(REPO_DARCY))
 
 from darcy_neural_basis import (  # noqa: E402

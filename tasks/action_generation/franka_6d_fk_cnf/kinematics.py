@@ -12,15 +12,12 @@ base coordinates; positions in metres, angles in radians.
 from __future__ import annotations
 
 import hashlib
-from pathlib import Path
 
 import numpy as np
 import torch
 
-SCENE = Path(
-    '/home/gcp-vm-new/workspace/cvpr2027/experiments/'
-    'motion_field_icml_20261202/sim/franka_tabletop_free.xml'
-)
+from franka_paths import SCENE
+
 ANCHOR_FRAMES = (16, 32, 48, 64)
 N_COEFF = 24
 N_FREE = 23

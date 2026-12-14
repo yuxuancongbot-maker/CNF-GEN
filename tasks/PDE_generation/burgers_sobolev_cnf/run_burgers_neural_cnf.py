@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -28,8 +29,11 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-WORK_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/burgers-neural-basis-20261201")
-DATA_PATH = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/pde-repro-e551b35/datasets/pde/burgers.nu0.01.h5")
+ARCHIVE_ROOT = Path(
+    os.environ.get("GCNF_ARCHIVE_ROOT", Path(__file__).resolve().parents[3] / "datasets/cvpr2027")
+).expanduser().resolve()
+WORK_DIR = ARCHIVE_ROOT / ".tools/burgers-neural-basis-20261201"
+DATA_PATH = ARCHIVE_ROOT / ".tools/pde-repro-e551b35/datasets/pde/burgers.nu0.01.h5"
 
 NT_FULL = 201
 NX_FULL = 1024

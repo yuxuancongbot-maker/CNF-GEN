@@ -10,6 +10,7 @@ Also evaluates Terminal-Only QR, Stepwise QR (Ours), and ECI-M1 on the exact sam
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -19,17 +20,20 @@ import h5py
 import numpy as np
 import torch
 
-OUT_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/experiments/icml2027_attribution_20261205/darcy")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+ARCHIVE_ROOT = Path(
+    os.environ.get("GCNF_ARCHIVE_ROOT", Path(__file__).resolve().parents[3] / "datasets/cvpr2027")
+).expanduser().resolve()
+OUT_DIR = ARCHIVE_ROOT / "experiments/icml2027_attribution_20261205/darcy"
 
-SUITE_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-icml-suite-20261201")
-ABL_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-transformer-ablation-20261201")
-BASE_SUITE = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-neural-basis-20261124/pca_std_suite")
-REPO_DARCY = Path("/home/gcp-vm-new/workspace/cvpr2027/.cnf-gen-push-prepared/tasks/PDE_generation/neural_basis_darcy")
-DATA_PATH = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/pde-repro-e551b35/datasets/pde/darcy.h5")
+SUITE_DIR = ARCHIVE_ROOT / ".tools/darcy-icml-suite-20261201"
+ABL_DIR = ARCHIVE_ROOT / ".tools/darcy-transformer-ablation-20261201"
+BASE_SUITE = ARCHIVE_ROOT / ".tools/darcy-neural-basis-20261124/pca_std_suite"
+SOURCE_DIR = Path(__file__).resolve().parent
+REPO_DARCY = SOURCE_DIR.parent / "neural_basis_darcy"
+DATA_PATH = ARCHIVE_ROOT / ".tools/pde-repro-e551b35/datasets/pde/darcy.h5"
 
-for p in (ABL_DIR, REPO_DARCY):
-    if str(p) not in sys.path:
+for p in (SOURCE_DIR, REPO_DARCY):
+    if sys.path[:1] != [str(p)]:
         sys.path.insert(0, str(p))
 
 from darcy_neural_basis import GRID_N, N_BASIS, N_OBS, project_standardized  # noqa: E402
@@ -281,6 +285,7 @@ def eval_zero_prior_and_gaussian_posterior(tag: str, ck: dict, p_test: np.ndarra
 
 
 def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     t_all = time.time()
     print("=== Suite 1 (Fast Exact): Darcy Paired Re-Audit, Gaussian Posterior & Samplers ===", flush=True)
     with h5py.File(DATA_PATH, "r") as f:

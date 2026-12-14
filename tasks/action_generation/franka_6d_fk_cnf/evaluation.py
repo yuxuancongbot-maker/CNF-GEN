@@ -19,18 +19,15 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
-OLD = HERE.parent / 'motion_field_fk_cnf_20261203'
-import sys
-if str(OLD) not in sys.path:
-    sys.path.insert(0, str(OLD))
-
-from eval_common import (  # noqa: E402
+from franka_paths import POSE_DATASET
+from eval_common import (
     DT, DURATION, POS, ROOT as OLD_ROOT, TORQUE_LIMITS,
     fk_full, load_pose_dataset, load_scene, model_hash, physical_joint_limits,
     query_trajectory, rotation_error, spline_value,
 )
 from mujoco_eval import rollout as raw_rollout  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
 
 PLAN_POS_TOL_M = 1e-6
 PLAN_ROT_TOL_RAD = 1e-6
@@ -712,7 +709,7 @@ def should_evaluate_now(method: str, seed: int, log_dir: Path) -> bool:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--dataset', type=Path, default=OLD / 'data' / 'pose_dataset_eval.npz')
+    ap.add_argument('--dataset', type=Path, default=POSE_DATASET)
     ap.add_argument('--predictions', type=Path, default=HERE / 'predictions')
     ap.add_argument('--out', type=Path, default=HERE / 'results')
     ap.add_argument('--figures', type=Path, default=HERE / 'figures')

@@ -14,10 +14,12 @@ import os
 import sys
 from pathlib import Path
 
-OSMESA_LIB = "/home/gcp-vm-new/workspace/cvpr2027/.tools/hardflow-d3il-20261201/render/lib/usr/lib/x86_64-linux-gnu"
+from franka_paths import ARCHIVE, POSE_DATASET
+
+OSMESA_LIB = str(ARCHIVE / ".tools/hardflow-d3il-20261201/render/lib/usr/lib/x86_64-linux-gnu")
 os.environ["MUJOCO_GL"] = "osmesa"
 os.environ["PYOPENGL_PLATFORM"] = "osmesa"
-if OSMESA_LIB and OSMESA_LIB not in os.environ.get("LD_LIBRARY_PATH", ""):
+if Path(OSMESA_LIB).is_dir() and OSMESA_LIB not in os.environ.get("LD_LIBRARY_PATH", ""):
     env = os.environ.copy()
     env["LD_LIBRARY_PATH"] = OSMESA_LIB + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
     os.execvpe(sys.executable, [sys.executable] + sys.argv, env)
@@ -30,11 +32,6 @@ import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-OLD = HERE.parent / "motion_field_fk_cnf_20261203"
-SIM = HERE.parent / "motion_field_icml_20261202" / "sim"
-for p in (str(HERE), str(OLD), str(SIM)):
-    if p not in sys.path:
-        sys.path.insert(0, p)
 
 from eval_common import (  # noqa: E402
     DT, DURATION, POS, fk_full, load_pose_dataset, load_scene,
@@ -423,7 +420,7 @@ def load_method_eval(results_dir: Path, method_name: str) -> dict | None:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", type=Path, default=OLD / "data" / "pose_dataset_eval.npz")
+    ap.add_argument("--dataset", type=Path, default=POSE_DATASET)
     ap.add_argument("--predictions", type=Path, default=HERE / "predictions")
     ap.add_argument("--results", type=Path, default=HERE / "results")
     ap.add_argument("--out", type=Path, default=HERE / "figures")

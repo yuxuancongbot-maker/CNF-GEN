@@ -25,7 +25,6 @@ os.environ["MKL_NUM_THREADS"] = "1"
 
 import json
 import math
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -34,36 +33,33 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 
-OUT_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/experiments/icml2027_attribution_20261205/shape3d")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-V2 = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/hunyuan3d-cnf-v2-20261125")
-MATERN = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/hunyuan3d-cnf-warp-matern-20261127")
-LORA = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/hunyuan3d-dit-lora-cnf-20261128")
-SOURCE = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/sdfusion-pretrain/overnight-20261118/data")
-
-sys.path.insert(0, str(V2 / "scripts"))
-sys.path.insert(0, str(MATERN / "scripts"))
-
-from hy3d_cnf_core import (  # noqa: E402
+from warp_core import (  # noqa: E402
     BOOTSTRAP_RESAMPLES,
     BOOTSTRAP_SEED,
+    DEFAULT_ELL as ELL,
+    DEFAULT_GAMMA_LIN as GAMMA_LIN,
     N_SURFACE,
     camera_from_npz,
     chamfer_symmetric,
     classify_visible,
+    compute_vertex_normals,
     extract_surface,
     load_json,
-    sample_surface,
-)
-from run_matern_warp_suite import (  # noqa: E402
-    ELL,
-    GAMMA_LIN,
-    compute_vertex_normals,
     mesh_roughness_fast,
     normal_consistent_closest_full,
     rkhs_jacobian_u,
+    sample_surface,
 )
+
+REPO = Path(__file__).resolve().parents[3]
+ARCHIVE_ROOT = Path(
+    os.environ.get("GCNF_ARCHIVE_ROOT", REPO / "datasets/cvpr2027")
+).expanduser().resolve()
+OUT_DIR = Path(os.environ.get("GCNF_RUN_ROOT", REPO / "runs")).expanduser() / "shape3d"
+V2 = ARCHIVE_ROOT / ".tools/hunyuan3d-cnf-v2-20261125"
+MATERN = ARCHIVE_ROOT / ".tools/hunyuan3d-cnf-warp-matern-20261127"
+LORA = ARCHIVE_ROOT / ".tools/hunyuan3d-dit-lora-cnf-20261128"
+SOURCE = ARCHIVE_ROOT / ".tools/sdfusion-pretrain/overnight-20261118/data"
 
 PHI_GOLDEN = 0.5 * (1.0 + math.sqrt(5.0))
 C_52 = (math.sqrt(5.0) * (PHI_GOLDEN ** 3) / 3.0) * math.exp(-PHI_GOLDEN)
@@ -397,6 +393,7 @@ def process_one_chair(args):
 
 
 def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     print("=== Suite 3: 3D ShapeNet Same-Backbone Attribution & Global Certificate Audit (8 workers) ===", flush=True)
     entries = load_json(SOURCE / "test.json")

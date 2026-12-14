@@ -15,13 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
-OLD = HERE.parent / 'motion_field_fk_cnf_20261203'
-import sys
-if str(OLD) not in sys.path:
-    sys.path.insert(0, str(OLD))
-
-from eval_common import (  # noqa: E402
+from franka_paths import POSE_DATASET
+from eval_common import (
     DT, POS, fk_full, load_pose_dataset, load_scene, model_hash,
     physical_joint_limits, rotation_error, spline_value,
 )
@@ -31,6 +26,8 @@ from evaluation import (  # noqa: E402
     compute_paired_bootstraps, discover, dump_json, effective_draw_count,
     evaluate_prediction, is_excluded_method, json_safe, load_npz,
 )
+
+HERE = Path(__file__).resolve().parent
 
 
 def recompute_q_from_controls(ctrl, n_frames=65):
@@ -160,7 +157,7 @@ def collect_ready_predictions(pred_dir: Path, log_dir: Path, allow_classic_singl
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--dataset', type=Path, default=OLD / 'data' / 'pose_dataset_eval.npz')
+    ap.add_argument('--dataset', type=Path, default=POSE_DATASET)
     ap.add_argument('--predictions', type=Path, default=HERE / 'predictions')
     ap.add_argument('--out', type=Path, default=HERE / 'results')
     ap.add_argument('--phys', type=int, default=100)

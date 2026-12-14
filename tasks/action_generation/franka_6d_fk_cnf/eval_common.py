@@ -14,8 +14,9 @@ import numpy as np
 from scipy.interpolate import BSpline, CubicHermiteSpline, CubicSpline
 from scipy.spatial.transform import Rotation, Slerp
 
+from franka_paths import SIM, scene_xml
+
 ROOT = Path(__file__).resolve().parent
-SIM = ROOT.parent / 'motion_field_icml_20261202' / 'sim'
 if str(SIM) not in sys.path:
     sys.path.insert(0, str(SIM))
 
@@ -23,7 +24,6 @@ from mujoco_eval import (  # noqa: E402  (read-only reuse of original scene)
     CTRL as JOINT_LIMITS,
     FORCE as TORQUE_LIMITS,
     fk as raw_fk,
-    make_model,
     rollout as raw_rollout,
 )
 
@@ -39,6 +39,25 @@ N_COEFF = 24
 # --------------------------------------------------------------------------- #
 # Scene / independent FK
 # --------------------------------------------------------------------------- #
+def make_model():
+    import mujoco
+
+    # The original make_model() uses an absolute mesh path from the export host.
+    # Keep its checks when parsing the relocated scene in memory.
+    model = mujoco.MjModel.from_xml_string(scene_xml())
+    if model.opt.timestep != 0.002 or model.nu != 7:
+        raise ValueError("Expected the seven-actuator Franka scene at 500 Hz")
+    np.testing.assert_array_equal(model.actuator_ctrlrange, JOINT_LIMITS)
+    np.testing.assert_array_equal(model.actuator_forcerange, TORQUE_LIMITS)
+    if not (np.all(model.actuator_ctrllimited) and np.all(model.actuator_forcelimited)):
+        raise ValueError("Missing Franka actuator limits")
+    for i in range(7):
+        joint = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, i)
+        if joint != f'panda_joint{i+1}' or model.actuator_trnid[i, 0] != i:
+            raise ValueError(f"Unexpected joint or actuator at index {i}")
+    return model
+
+
 def load_scene():
     model = make_model()
     site = int(mujoco_name2id(model, 'site', 'ee_site'))
@@ -155,7 +174,7 @@ def _find_all(out, base, shape, n):
 
 def build_pose_dataset(out_path):
     """Independent construction of pose labels from the original audited dataset."""
-    src = ROOT.parent / 'motion_field_icml_20261202' / 'data' / 'droid_t65_dataset.npz'
+    src = SIM.parent / 'data' / 'droid_t65_dataset.npz'
     if not src.exists():
         raise FileNotFoundError(src)
     model, site, link4 = load_scene()

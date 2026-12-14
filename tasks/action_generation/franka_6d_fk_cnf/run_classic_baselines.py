@@ -10,24 +10,23 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 import time
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
-OLD = HERE.parent / 'motion_field_fk_cnf_20261203'
-if str(OLD) not in sys.path:
-    sys.path.insert(0, str(OLD))
-
-import baselines as old_bl  # noqa: E402
-from eval_common import (  # noqa: E402
+from franka_paths import FK_CNF, POSE_DATASET
+from eval_common import (
     DT, POS, fit_spline_controls, fk_full, load_pose_dataset,
     load_scene, model_hash, position_reference, rotation_error,
     slerp_reference, spline_derivative,
 )
 
+HERE = Path(__file__).resolve().parent
+spec = spec_from_file_location("franka_baselines", FK_CNF / "baselines.py")
+old_bl = module_from_spec(spec)
+spec.loader.exec_module(old_bl)
 TIMES = np.arange(65) * DT
 
 
@@ -157,7 +156,7 @@ def generate_plan(method, seed, data, out_dir, n_iter=14, damp=2e-3, n_candidate
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--dataset', type=Path, default=OLD / 'data' / 'pose_dataset_eval.npz')
+    ap.add_argument('--dataset', type=Path, default=POSE_DATASET)
     ap.add_argument('--out', type=Path, default=HERE / 'predictions')
     ap.add_argument('--methods', nargs='+', default=list(PLAN_METHODS.keys()))
     ap.add_argument('--seeds', nargs='+', type=int, default=[211])

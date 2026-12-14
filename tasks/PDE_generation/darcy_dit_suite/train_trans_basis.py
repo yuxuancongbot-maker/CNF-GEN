@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -12,10 +13,14 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-WORK_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/darcy-transformer-ablation-20261201")
-REPO_DARCY = Path("/home/gcp-vm-new/workspace/cvpr2027/.cnf-gen-push-prepared/tasks/PDE_generation/neural_basis_darcy")
-for p in (WORK_DIR, REPO_DARCY):
-    if str(p) not in sys.path:
+ARCHIVE_ROOT = Path(
+    os.environ.get("GCNF_ARCHIVE_ROOT", Path(__file__).resolve().parents[3] / "datasets/cvpr2027")
+).expanduser().resolve()
+WORK_DIR = ARCHIVE_ROOT / ".tools/darcy-transformer-ablation-20261201"
+SOURCE_DIR = Path(__file__).resolve().parent
+REPO_DARCY = SOURCE_DIR.parent / "neural_basis_darcy"
+for p in (SOURCE_DIR, REPO_DARCY):
+    if sys.path[:1] != [str(p)]:
         sys.path.insert(0, str(p))
 
 from darcy_neural_basis import (  # noqa: E402
@@ -31,7 +36,7 @@ from darcy_neural_basis import (  # noqa: E402
 )
 from models_transformer import CoordinateBasisTransformer  # noqa: E402
 
-DATA_PATH = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/pde-repro-e551b35/datasets/pde/darcy.h5")
+DATA_PATH = ARCHIVE_ROOT / ".tools/pde-repro-e551b35/datasets/pde/darcy.h5"
 
 
 def main():

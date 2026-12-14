@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from franka_paths import POSE_DATASET, input_file
 from model import DiT
 
 ROOT = Path(__file__).resolve().parent
@@ -105,7 +106,7 @@ def train(args):
     torch.cuda.manual_seed_all(args.seed)
     torch.set_num_threads(4)
     device = torch.device("cuda")
-    with np.load(ROOT / "data" / "pose_dataset_eval.npz") as ds:
+    with np.load(POSE_DATASET) as ds:
         q = torch.tensor(ds["q_train"], dtype=torch.float64, device=device)
         p = torch.tensor(ds["p_train"], dtype=torch.float64, device=device)
         R = torch.tensor(ds["R_train"], dtype=torch.float64, device=device)
@@ -201,7 +202,7 @@ def finetune(args, prior: str, output: str, post_projection: bool):
     torch.cuda.manual_seed_all(args.seed)
     torch.set_num_threads(4)
     device = torch.device("cuda")
-    ck = torch.load(ROOT / prior, map_location=device, weights_only=False)
+    ck = torch.load(input_file(prior), map_location=device, weights_only=False)
     net = DiT(tokens=int(ck.get("tokens", N_FREE)), cond_dim=int(ck.get("cond_dim", 43))).to(device)
     net.load_state_dict(ck["model"])
     stats = ck["cond_stats"]
@@ -209,7 +210,7 @@ def finetune(args, prior: str, output: str, post_projection: bool):
     basis = torch.as_tensor(ck["basis"], dtype=torch.float64, device=device)
     cm = torch.as_tensor(ck["coef_mean"], dtype=torch.float64, device=device)
     cs = torch.as_tensor(ck["coef_std"], dtype=torch.float64, device=device)
-    with np.load(ROOT / "data" / "pose_dataset_eval.npz") as ds:
+    with np.load(POSE_DATASET) as ds:
         q = torch.tensor(ds["q_train"], dtype=torch.float64, device=device)
         p = torch.tensor(ds["p_train"], dtype=torch.float64, device=device)
         R = torch.tensor(ds["R_train"], dtype=torch.float64, device=device)

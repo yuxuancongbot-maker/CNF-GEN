@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from franka_paths import POSE_DATASET, input_file
 from model import load_dit_from_checkpoint
 from train import ANCHORS, controls_from_beta, pose_condition, trajectory
 
@@ -22,7 +23,7 @@ DEFAULT_BATCH = 256
 
 
 def load_data(split):
-    with np.load(ROOT / "data" / "pose_dataset_eval.npz") as ds:
+    with np.load(POSE_DATASET) as ds:
         q = ds[f"q_{split}"]
         p = ds[f"p_{split}"][:, list(ANCHORS)]
         R = ds[f"R_{split}"][:, list(ANCHORS)]
@@ -63,7 +64,7 @@ def _is_numeric(v):
 def generate(args):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.set_num_threads(4)
-    ck = torch.load(ROOT / args.checkpoint, map_location=device, weights_only=False)
+    ck = torch.load(input_file(args.checkpoint), map_location=device, weights_only=False)
     net = load_dit_from_checkpoint(ck, device)
     stats = ck["cond_stats"]
     stats = {k: torch.as_tensor(v, dtype=torch.float64, device=device) for k, v in stats.items()}
@@ -171,7 +172,7 @@ def generate(args):
         method=args.method,
         seed=args.seed,
         checkpoint=args.checkpoint,
-        checkpoint_sha256=hashlib.sha256((ROOT / args.checkpoint).read_bytes()).hexdigest(),
+        checkpoint_sha256=hashlib.sha256(input_file(args.checkpoint).read_bytes()).hexdigest(),
         prediction_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
         split=args.split,
         draws=draws,

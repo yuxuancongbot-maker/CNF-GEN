@@ -19,11 +19,12 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-WORK_DIR = Path("/home/gcp-vm-new/workspace/cvpr2027/.tools/burgers-neural-basis-20261201")
-if str(WORK_DIR) not in sys.path:
-    sys.path.insert(0, str(WORK_DIR))
+SOURCE_DIR = Path(__file__).resolve().parent
+if sys.path[:1] != [str(SOURCE_DIR)]:
+    sys.path.insert(0, str(SOURCE_DIR))
 
 from run_burgers_neural_cnf import (  # noqa: E402
+    WORK_DIR,
     BurgersFlowMLP,
     BurgersFlowTransformer,
     DATA_PATH,

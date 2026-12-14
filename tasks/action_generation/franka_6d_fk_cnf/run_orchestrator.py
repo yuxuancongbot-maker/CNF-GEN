@@ -3,7 +3,7 @@ import json, os, shutil, subprocess, sys, time, traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PY = '/home/gcp-vm-new/workspace/cvpr2027/.tools/hardflow-d3il-20261201/.venv/bin/python'
+PY = sys.executable
 PRED = ROOT / 'predictions'
 RES = ROOT / 'results'
 LOG = ROOT / 'logs'
